@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GestureX AI</title><link rel="stylesheet" href="/static/css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><span class="brand-icon">✋</span><span>GestureX <b>AI</b></span></div>
+  <nav>
+    <button class="nav active" data-page="dashboard">▦ Dashboard</button>
+    <button class="nav" data-page="live">◉ Live Detection</button>
+    <button class="nav" data-page="computer">⌘ Computer Control</button>
+    <button class="nav" data-page="training">✳ Gesture Training</button>
+    <button class="nav" data-page="home">⌂ Smart Home</button>
+    <button class="nav" data-page="history">◷ Gesture History</button>
+    <button class="nav" data-page="model">▥ Model Performance</button>
+    <button class="nav" data-page="settings">⚙ Settings</button>
+  </nav>
+  <div class="sidebar-foot">LOCAL AI WORKSPACE<br><span>Version 1.0 · Test mode</span></div>
+</aside>
+<main class="main">
+<header class="topbar"><button id="menuBtn" class="icon-btn">☰</button><div><small>INTELLIGENT HUMAN-COMPUTER INTERACTION</small><h1 id="pageTitle">Dashboard</h1></div><div class="top-status"><i></i><span id="backendStatus">Checking backend…</span></div></header>
+<div class="notice"><b>Safety mode:</b> Laptop commands are preview-only. Smart-home devices are simulated. No computer actions are executed.</div>
+
+<section class="page show" id="page-dashboard">
+ <div class="welcome"><div><p class="eyebrow">GESTUREX CONTROL CENTER</p><h2>Welcome to GestureX AI</h2><p>Recognize hand gestures and explore intelligent device control.</p></div><button class="primary" onclick="showPage('live')">Start detection →</button></div>
+ <div class="grid four">
+  <article class="card metric"><span>Total samples</span><strong id="sampleTotal">0</strong><small>Collected locally</small></article>
+  <article class="card metric"><span>Gesture classes</span><strong id="classTotal">0</strong><small>In your dataset</small></article>
+  <article class="card metric"><span>Model status</span><strong class="small-value" id="modelStatus">Not trained</strong><small>Train after collecting samples</small></article>
+  <article class="card metric"><span>Computer control</span><strong class="small-value">TEST MODE</strong><small>Commands not executed</small></article>
+ </div>
+ <div class="grid two"><article class="card"><div class="card-head"><div><h3>System status</h3><p>Local service health</p></div><span class="pill neutral" id="backendPill">Checking</span></div><div class="status-row"><span>Python backend</span><b id="backendDetail">Checking…</b></div><div class="status-row"><span>Webcam</span><b id="cameraDetail">Stopped</b></div><div class="status-row"><span>ML model</span><b id="modelDetail">Not trained</b></div></article>
+ <article class="card"><div class="card-head"><div><h3>Getting started</h3><p>Recommended workflow</p></div></div><ol class="steps"><li>Start live detection and check your camera.</li><li>Collect samples for at least two gesture labels.</li><li>Train and evaluate your Random Forest model.</li><li>Test predictions. Computer actions remain disabled.</li></ol></article></div>
+</section>
+
+<section class="page" id="page-live">
+ <div class="section-intro"><div><h2>Live gesture detection</h2><p>Camera frames are processed locally by your Python backend.</p></div><span class="pill neutral" id="cameraPill">Camera stopped</span></div>
+ <div class="grid live-grid"><article class="card camera-card"><div class="card-head"><div><h3>Webcam preview</h3><p>Allow camera access when prompted by your operating system.</p></div></div><div class="video-wrap"><img id="videoFeed" alt="Live webcam stream" hidden><div id="videoPlaceholder"><span>◎</span><b>Camera is not running</b><small>Start the camera to begin hand tracking.</small></div></div><div class="actions"><button class="primary" id="startCamera">Start camera</button><button class="secondary" id="stopCamera" disabled>Stop camera</button></div></article>
+ <article class="card"><h3>Recognition result</h3><div class="result-box"><small>CURRENT GESTURE</small><strong id="currentGesture">Waiting</strong><span id="confidence">Confidence: —</span></div><div class="status-row"><span>Hand detected</span><b id="handDetected">No</b></div><div class="status-row"><span>Landmarks</span><b id="landmarkCount">0</b></div><div class="status-row"><span>Prediction source</span><b>Local ML model</b></div><p class="muted">Confidence appears only after a trained model is loaded. Before training, the app reports hand presence without guessing a gesture.</p></article></div>
+</section>
+
+<section class="page" id="page-computer">
+ <div class="section-intro"><div><h2>Computer control</h2><p>Review command mappings. This build does not execute laptop commands.</p></div><span class="pill warning">TEST MODE</span></div>
+ <div class="card"><div class="card-head"><div><h3>Gesture command mappings</h3><p>These are previews only, not active system controls.</p></div></div><div class="mapping-grid" id="mappingGrid"></div><div class="danger-zone"><div><b>Emergency stop</b><p>Reset control state to safe test mode.</p></div><button class="danger" id="emergencyStop">Emergency stop</button></div></div>
+</section>
+
+<section class="page" id="page-training">
+ <div class="section-intro"><div><h2>Gesture training</h2><p>Collect real webcam landmark samples to train your own classifier.</p></div><span class="pill neutral" id="trainingModelStatus">Model not trained</span></div>
+ <div class="grid two"><article class="card"><h3>Collect a sample</h3><label for="gestureLabel">Gesture label</label><input id="gestureLabel" placeholder="Example: Open Palm" maxlength="40"><p class="muted">Start the camera on Live Detection first. Hold a clear pose and capture samples from slightly different positions.</p><button class="primary full" id="collectSample">Capture one sample</button><p id="collectMessage" class="feedback"></p></article><article class="card"><h3>Dataset summary</h3><div class="big-number" id="datasetTotal">0 <small>samples</small></div><div id="datasetLabels" class="label-list">No samples collected yet.</div><button class="secondary full" id="refreshDataset">Refresh dataset</button></article></div>
+ <article class="card train-card"><div><h3>Train Random Forest model</h3><p>Requires at least 30 samples across two or more labels. Use balanced examples for each gesture.</p></div><button class="primary" id="trainModel">Train model</button><p id="trainMessage" class="feedback"></p></article>
+</section>
+
+<section class="page" id="page-home">
+ <div class="section-intro"><div><h2>Smart home</h2><p>These controls update a local simulation only. No physical appliance is connected.</p></div><span class="pill warning">SIMULATED DEVICES</span></div>
+ <div class="grid four" id="deviceGrid"></div>
+</section>
+
+<section class="page" id="page-history">
+ <div class="section-intro"><div><h2>Gesture history</h2><p>Locally stored gesture records.</p></div><button class="secondary" id="refreshHistory">Refresh</button></div>
+ <article class="card"><div class="toolbar"><input id="historySearch" placeholder="Search gesture or action…"><select id="historyModule"><option value="">All modules</option><option value="recognition">Recognition</option></select></div><div class="table-wrap"><table><thead><tr><th>Gesture</th><th>Confidence</th><th>Action</th><th>Module</th><th>Date & time</th></tr></thead><tbody id="historyBody"><tr><td colspan="5">No history yet.</td></tr></tbody></table></div></article>
+</section>
+
+<section class="page" id="page-model">
+ <div class="section-intro"><div><h2>Model performance</h2><p>Metrics are shown only after a real training run.</p></div><span class="pill neutral" id="modelPill">Not trained</span></div>
+ <div class="grid four"><article class="card metric"><span>Accuracy</span><strong id="accuracy">—</strong></article><article class="card metric"><span>Precision</span><strong id="precision">—</strong></article><article class="card metric"><span>Recall</span><strong id="recall">—</strong></article><article class="card metric"><span>F1-score</span><strong id="f1">—</strong></article></div>
+ <article class="card"><h3>Training information</h3><div class="status-row"><span>Training samples</span><b id="metricSamples">—</b></div><div class="status-row"><span>Gesture classes</span><b id="metricClasses">—</b></div><p id="modelMessage" class="muted">Collect data and train a model to see evaluation metrics.</p></article>
+</section>
+
+<section class="page" id="page-settings">
+ <div class="section-intro"><div><h2>Settings</h2><p>Configure local backend and safe recognition preferences.</p></div></div>
+ <article class="card settings-card"><label for="apiUrl">Flask backend URL</label><input id="apiUrl" value="http://127.0.0.1:5000"><label for="threshold">Confidence threshold (%)</label><input id="threshold" type="number" min="50" max="99" value="75"><label for="cooldown">Command cooldown (ms)</label><input id="cooldown" type="number" min="250" max="5000" value="1000"><div class="setting-note">Computer control remains preview-only in this version. These settings are saved in this browser only.</div><button class="primary" id="saveSettings">Save settings</button><p id="settingsMessage" class="feedback"></p></article>
+</section>
+<footer>GestureX AI · Local-first gesture recognition · Laptop commands disabled</footer>
+</main>
+<script src="/static/js/app.js"></script>
+</body></html>
